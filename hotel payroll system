@@ -1,0 +1,3859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Check-In</title>
+<style>
+    :root {
+      --nav-color: #1b2430;
+      --nav-hover-color: #0d6efd;
+      --nav-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --nav-dropdown-background-color: #ffffff;
+      --nav-dropdown-color: #1b2430;
+      --nav-dropdown-hover-color: #0d6efd;
+      --nav-mobile-background-color: #ffffff;
+      --accent-color: #0d6efd;
+      --contrast-color: #ffffff;
+      --default-color: #1b2430;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--nav-font);
+      background: #f5f6fa;
+      color: #222;
+    }
+
+    /*--------------------------------------------------------------
+    # General Layout
+    --------------------------------------------------------------*/
+    .page-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 90px 16px 40px; /* top padding accounts for fixed nav */
+    }
+
+    h2, h3 {
+      margin-top: 0;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .container label {
+      display: block;
+      margin: 12px 0 4px;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      max-width: 500px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      max-width: 700px;
+      margin: 8px 0 20px;
+      font-size: 0.9rem;
+      background: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    table th,
+    table td {
+      border: 1px solid #e5e7eb;
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    table th {
+      background: #f3f4f6;
+      font-weight: 600;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 20px;
+      margin: 6px 0 12px;
+      font-size: 0.95rem;
+    }
+
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-weight: 400;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent-color);
+      color: #fff;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(13, 110, 253, 0.25);
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      background: #0b5ed7;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(13, 110, 253, 0.35);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
+    }
+
+    /*--------------------------------------------------------------
+    # Navigation Menu – STRUCTURE & BASE STYLES
+    --------------------------------------------------------------*/
+    #navmenu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Inner container for alignment */
+    #navmenu .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    /* Simple brand / logo placeholder */
+    .nav-brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+      color: var(--nav-color);
+      white-space: nowrap;
+    }
+
+    .nav-brand span {
+      color: var(--accent-color);
+    }
+
+    .navmenu {
+      padding: 0;
+    }
+
+    .navmenu ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    /* Hide default mobile toggle icon from user HTML, we’ll restyle it */
+    .mobile-nav-toggle {
+      display: none;
+    }
+
+    /* Basic link reset for all breakpoints */
+    .navmenu a,
+    .navmenu a:focus {
+      text-decoration: none;
+    }
+
+    /*--------------------------------------------------------------
+    # Navigation Menu – DESKTOP
+    --------------------------------------------------------------*/
+    @media (min-width: 992px) {
+      .navmenu {
+        /* nothing here; #navmenu is fixed above */
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .navmenu ul.main-level {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .navmenu li {
+        position: relative;
+      }
+
+      .navmenu a,
+      .navmenu a:focus {
+        color: var(--nav-color);
+        padding: 18px 12px;
+        font-size: 0.95rem;
+        font-family: var(--nav-font);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+        transition: color 0.2s, background 0.2s;
+        border-radius: 999px;
+      }
+
+      .navmenu .nav-cta a {
+        background: var(--accent-color);
+        color: #fff;
+        padding-inline: 16px;
+        box-shadow: 0 8px 18px rgba(13, 110, 253, 0.35);
+      }
+
+      .navmenu .nav-cta a:hover {
+        background: #0b5ed7;
+        color: #fff;
+      }
+
+      .navmenu li:hover > a,
+      .navmenu .active,
+      .navmenu .active:focus {
+        color: var(--nav-hover-color);
+        background: rgba(13, 110, 253, 0.06);
+      }
+
+      .navmenu a i,
+      .navmenu a:focus i {
+        font-size: 11px;
+        line-height: 0;
+        margin-left: 2px;
+        transition: transform 0.2s ease;
+      }
+
+      .navmenu .dropdown:hover > a i {
+        transform: rotate(180deg);
+      }
+
+      /* Dropdown menus */
+      .navmenu .dropdown > ul {
+        margin: 0;
+        padding: 8px 0;
+        background: var(--nav-dropdown-background-color);
+        display: block;
+        position: absolute;
+        visibility: hidden;
+        left: 0;
+        top: calc(100% + 8px);
+        opacity: 0;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        transform: translateY(6px);
+        border-radius: 8px;
+        z-index: 999;
+        min-width: 200px;
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      }
+
+      .navmenu .dropdown ul li {
+        position: relative;
+      }
+
+      .navmenu .dropdown ul a {
+        padding: 8px 14px;
+        font-size: 0.9rem;
+        text-transform: none;
+        color: var(--nav-dropdown-color);
+        border-radius: 0;
+      }
+
+      .navmenu .dropdown ul a:hover,
+      .navmenu .dropdown ul .active:hover,
+      .navmenu .dropdown ul li:hover > a {
+        color: var(--nav-dropdown-hover-color);
+        background: rgba(13, 110, 253, 0.06);
+      }
+
+      .navmenu .dropdown:hover > ul {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      /* Deep dropdown (submenu) */
+      .navmenu .dropdown .dropdown > ul {
+        top: 0;
+        left: 100%;
+        margin-left: 4px;
+        visibility: hidden;
+        opacity: 0;
+        transform: translateX(6px);
+      }
+
+      .navmenu .dropdown .dropdown:hover > ul {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(0);
+      }
+    }
+
+    /*--------------------------------------------------------------
+    # Navigation Menu – MOBILE & TABLET
+    --------------------------------------------------------------*/
+    @media (max-width: 991.98px) {
+      #navmenu {
+        height: 60px;
+      }
+
+      #navmenu .nav-inner {
+        height: 60px;
+      }
+
+      /* Show hamburger */
+      .mobile-nav-toggle {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        color: var(--nav-color);
+        font-size: 20px;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
+      }
+
+      .mobile-nav-toggle:hover {
+        background: rgba(15, 23, 42, 0.04);
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+      }
+
+      /* Off‑canvas menu panel */
+      .navmenu .nav-links {
+        position: fixed;
+        inset: 60px 0 0 0;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
+        display: none;
+        z-index: 999;
+      }
+
+      .navmenu ul.main-level {
+        position: absolute;
+        inset: 12px 12px auto 12px;
+        padding: 10px 0 12px;
+        margin: 0;
+        border-radius: 12px;
+        background-color: var(--nav-mobile-background-color);
+        overflow-y: auto;
+        max-height: calc(100vh - 84px);
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.45);
+      }
+
+      .navmenu a,
+      .navmenu a:focus {
+        color: var(--nav-dropdown-color);
+        padding: 10px 16px;
+        font-family: var(--nav-font);
+        font-size: 0.98rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        white-space: nowrap;
+        transition: background 0.2s, color 0.2s;
+        border-radius: 0;
+      }
+
+      .navmenu li + li > a {
+        border-top: 1px solid #e5e7eb;
+      }
+
+      .navmenu a:hover,
+      .navmenu .active,
+      .navmenu .active:focus {
+        color: var(--nav-dropdown-hover-color);
+        background-color: rgba(15, 23, 42, 0.03);
+      }
+
+      .navmenu a i,
+      .navmenu a:focus i {
+        font-size: 12px;
+        line-height: 0;
+        margin-left: 10px;
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        transition: 0.25s;
+        background-color: rgba(13, 110, 253, 0.06);
+      }
+
+      .navmenu a i:hover {
+        background-color: var(--accent-color);
+        color: var(--contrast-color);
+      }
+
+      .navmenu .active i,
+      .navmenu .active:focus i {
+        background-color: var(--accent-color);
+        color: var(--contrast-color);
+        transform: rotate(180deg);
+      }
+
+      /* Submenus in mobile appear as collapsible sections */
+      .navmenu .dropdown > ul {
+        position: static;
+        display: none;
+        z-index: 99;
+        padding: 6px 0 8px;
+        margin: 2px 12px 8px;
+        background-color: var(--nav-dropdown-background-color);
+        border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        box-shadow: none;
+        transition: all 0.25s ease;
+      }
+
+      .navmenu .dropdown > ul > li > a {
+        padding-left: 18px;
+        font-size: 0.94rem;
+      }
+
+      .navmenu .dropdown ul ul {
+        margin: 4px 8px 6px;
+        background-color: rgba(15, 23, 42, 0.02);
+      }
+
+      .navmenu .dropdown ul ul a {
+        padding-left: 24px;
+        font-size: 0.92rem;
+      }
+
+      .navmenu .dropdown > .dropdown-active {
+        display: block;
+      }
+
+      /* Active mobile state */
+      body.mobile-nav-active {
+        overflow: hidden;
+      }
+
+      body.mobile-nav-active .navmenu .nav-links {
+        display: block;
+      }
+
+      body.mobile-nav-active .mobile-nav-toggle {
+        background: var(--accent-color);
+        color: #ffffff;
+        border-color: transparent;
+        transform: rotate(90deg);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Transaction ID</label>
+      <input type="text" id="txtTransID" readonly>
+    </div>
+    <div class="form-group">
+      <label>Guest Name</label>
+      <input type="text" id="txtGuestName" placeholder="Select Guest">
+    </div>
+    <div class="form-group">
+      <label>Room Number</label>
+      <input type="text" id="txtRoomNumber" placeholder="Select Room">
+    </div>
+    <div class="form-group">
+      <label>Room Type</label>
+      <input type="text" id="txtRoomType" readonly>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Check-In Date</label>
+      <input type="date" id="txtCheckInDate">
+    </div>
+    <div class="form-group">
+      <label>Check-Out Date</label>
+      <input type="date" id="dtCheckOutDate">
+    </div>
+    <div class="form-group">
+      <label>No. of Adults</label>
+      <input type="number" id="txtAdults" min="0" value="0">
+    </div>
+    <div class="form-group">
+      <label>No. of Children</label>
+      <input type="number" id="txtChildren" min="0" value="0">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Room Rate (Php)</label>
+      <input type="number" id="txtRoomRate" min="0" step="0.01">
+    </div>
+    <div class="form-group">
+      <label>Discount</label>
+      <select id="cboDiscount">
+        <option value="">Select Discount</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Advance Payment (Php)</label>
+      <input type="number" id="txtAdvance" min="0" step="0.01">
+    </div>
+    <div class="form-group">
+      <label>Subtotal (Php)</label>
+      <input type="text" id="txtSubTotal" readonly>
+    </div>
+    <div class="form-group">
+      <label>Total (Php)</label>
+      <input type="text" id="txtTotal" readonly>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn-checkin" id="bttnCheckIn">Check In</button>
+    <button class="btn-cancel" id="bttnCancel">Cancel</button>
+    <button class="btn-nextPage" id="bttnNextPage">Next Page</button>
+  </div>
+
+  <table id="lvlcheckin">
+    <thead>
+      <tr>
+        <th>Trans ID</th>
+        <th>Guest Name</th>
+        <th>Room</th>
+        <th>Check-In</th>
+        <th>Check-Out</th>
+        <th>Days</th>
+        <th>Children</th>
+        <th>Adults</th>
+        <th>Advance</th>
+        <th>Discount</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+  // Sample data
+  let transactionCounter = 1;
+  let discounts = [
+    { id: 1, type: 'None', rate: 0 },
+    { id: 2, type: 'Senior', rate: 0.2 },
+    { id: 3, type: 'Promo', rate: 0.1 }
+  ];
+  let checkins = [];
+
+  const txtTransID = document.getElementById('txtTransID');
+  const txtCheckInDate = document.getElementById('txtCheckInDate');
+  const dtCheckOutDate = document.getElementById('dtCheckOutDate');
+  const txtAdults = document.getElementById('txtAdults');
+  const txtChildren = document.getElementById('txtChildren');
+  const txtRoomRate = document.getElementById('txtRoomRate');
+  const cboDiscount = document.getElementById('cboDiscount');
+  const txtAdvance = document.getElementById('txtAdvance');
+  const txtSubTotal = document.getElementById('txtSubTotal');
+  const txtTotal = document.getElementById('txtTotal');
+  const lvlcheckin = document.querySelector('#lvlcheckin tbody');
+
+  // Initialize
+  function initializeForm() {
+    txtTransID.value = 'TransID - ' + String(transactionCounter).padStart(4, '0');
+    const today = new Date().toISOString().split('T')[0];
+    txtCheckInDate.value = today;
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+    dtCheckOutDate.value = tomorrow;
+    populateDiscounts();
+    updateTotals();
+  }
+
+  function populateDiscounts() {
+    cboDiscount.innerHTML = '';
+    discounts.forEach(d => {
+      const option = document.createElement('option');
+      option.value = d.id;
+      option.textContent = d.type;
+      cboDiscount.appendChild(option);
+    });
+  }
+
+  function updateTotals() {
+    const rate = parseFloat(txtRoomRate.value) || 0;
+    const days = calculateDays();
+    const discountRate = discounts.find(d => d.id == cboDiscount.value)?.rate || 0;
+    const subtotal = rate * days * (1 - discountRate);
+    txtSubTotal.value = subtotal.toFixed(2);
+
+    const advance = parseFloat(txtAdvance.value) || 0;
+    txtTotal.value = Math.max(subtotal - advance, 0).toFixed(2);
+  }
+
+  function calculateDays() {
+    const checkIn = new Date(txtCheckInDate.value);
+    const checkOut = new Date(dtCheckOutDate.value);
+    const diffTime = checkOut - checkIn;
+    const diffDays = Math.max(Math.ceil(diffTime / (1000 * 60 * 60 * 24)), 1);
+    return diffDays;
+  }
+
+  function clearForm() {
+    document.getElementById('txtGuestName').value = '';
+    document.getElementById('txtRoomNumber').value = '';
+    document.getElementById('txtRoomType').value = '';
+    txtAdults.value = 0;
+    txtChildren.value = 0;
+    txtRoomRate.value = '';
+    cboDiscount.value = '';
+    txtAdvance.value = '';
+    initializeForm();
+  }
+
+  function displayCheckins() {
+    lvlcheckin.innerHTML = '';
+    checkins.forEach(c => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${c.transID}</td>
+        <td>${c.guestName}</td>
+        <td>${c.roomNumber}</td>
+        <td>${c.checkIn}</td>
+        <td>${c.checkOut}</td>
+        <td>${c.days}</td>
+        <td>${c.children}</td>
+        <td>${c.adults}</td>
+        <td>${c.advance.toFixed(2)}</td>
+        <td>${c.discountType}</td>
+        <td>${c.total.toFixed(2)}</td>
+      `;
+      lvlcheckin.appendChild(row);
+    });
+  }
+
+  // Event listeners
+  txtRoomRate.addEventListener('input', updateTotals);
+  dtCheckOutDate.addEventListener('change', updateTotals);
+  txtCheckInDate.addEventListener('change', updateTotals);
+  txtAdults.addEventListener('input', updateTotals);
+  txtChildren.addEventListener('input', updateTotals);
+  txtAdvance.addEventListener('input', updateTotals);
+  cboDiscount.addEventListener('change', updateTotals);
+
+  document.getElementById('bttnCheckIn').addEventListener('click', () => {
+    const guestName = document.getElementById('txtGuestName').value;
+    const roomNumber = document.getElementById('txtRoomNumber').value;
+    if (!guestName || !roomNumber) {
+      alert('Please fill all required fields!');
+      return;
+    }
+
+    const days = calculateDays();
+    const discount = discounts.find(d => d.id == cboDiscount.value) || { type: 'None', rate: 0 };
+    const subtotal = parseFloat(txtSubTotal.value);
+    const advance = parseFloat(txtAdvance.value) || 0;
+    const total = Math.max(subtotal - advance, 0);
+
+    checkins.push({
+      transID: txtTransID.value,
+      guestName,
+      roomNumber,
+      checkIn: txtCheckInDate.value,
+      checkOut: dtCheckOutDate.value,
+      days,
+      children: parseInt(txtChildren.value),
+      adults: parseInt(txtAdults.value),
+      advance,
+      discountType: discount.type,
+      total
+    });
+
+    transactionCounter++;
+    initializeForm();
+    clearForm();
+    displayCheckins();
+    alert('Guest Successfully Checked In!');
+  });
+
+  document.getElementById('bttnCancel').addEventListener('click', clearForm);
+
+  initializeForm();
+document.getElementById('bttNextPage').addEventListener('click', opensnextpage);
+
+  initializeForm();
+
+function opensCheckoutPage() {
+      window.location.href= "check-out form.html";
+}
+</script>
+     <div class="navbar">
+         <div>
+              <button onclick="opensCheckoutPage()">Check Out Page</button>
+          </div>
+      </div>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KONZA INN RESORT</title>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f4f6f8;
+    margin: 0; padding: 0;
+}
+.container {
+    max-width: 1000px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+h2 { text-align: center; margin-bottom: 30px; color: #333; }
+.nav { text-align: center; margin-bottom: 20px; }
+.nav button { padding: 10px 20px; margin: 0 10px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; color:#fff; transition:0.3s;}
+.nav .active { background:#007bff; } 
+.nav button:not(.active){ background:#6c757d; }
+.form-group { display:flex; flex-direction:column; margin-bottom:15px; }
+.form-group label { font-weight:600; margin-bottom:5px; }
+.form-group input, .form-group select { padding:10px; border-radius:6px; border:1px solid #ccc; font-size:16px; }
+.form-row { display:flex; gap:20px; flex-wrap:wrap; }
+.form-row .form-group { flex:1; min-width:150px; }
+.buttons { text-align:center; margin-top:25px; }
+.buttons button { padding:12px 25px; font-size:16px; border:none; border-radius:8px; margin:0 10px; cursor:pointer; color:#fff; transition:0.3s; }
+.btn-checkin { background:#28a745; }
+.btn-checkout { background:#007bff; }
+.btn-cancel { background:#dc3545; }
+table { width:100%; border-collapse:collapse; margin-top:30px; }
+table, th, td { border:1px solid #ddd; }
+th, td { padding:12px; text-align:left; }
+th { background-color:#007bff; color:white; }
+.hidden { display:none; }
+.crypto-ads { margin-top:40px; padding:20px; background:#1a1a1a; color:#fff; border-radius:12px; text-align:center; }
+.crypto-ads h3 { margin:0 0 10px 0; }
+.crypto-ads iframe { border:none; width:100%; height:100px; border-radius:8px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>KONZA INN RESORT</h2>
+    <div class="nav">
+        <button id="btnTabCheckin" class="active">Check-In</button>
+        <button id="btnTabCheckout">Checkout</button>
+    </div>
+
+    <!-- Check-In Form -->
+    <div id="tabCheckin">
+        <div class="form-row">
+            <div class="form-group"><label>Transaction ID</label><input type="text" id="txtTransID" readonly></div>
+            <div class="form-group"><label>Guest Name</label><input type="text" id="txtGuestName" placeholder="Enter guest name"></div>
+            <div class="form-group"><label>Room Number</label><input type="text" id="txtRoomNumber" placeholder="Enter room number"></div>
+            <div class="form-group"><label>Room Type</label><input type="text" id="txtRoomType"></div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group"><label>Check-In Date</label><input type="date" id="txtCheckInDate"></div>
+            <div class="form-group"><label>Check-Out Date</label><input type="date" id="dtCheckOutDate"></div>
+            <div class="form-group"><label>No. of Adults</label><input type="number" id="txtAdults" min="0" value="0"></div>
+            <div class="form-group"><label>No. of Children</label><input type="number" id="txtChildren" min="0" value="0"></div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group"><label>Room Rate (Php)</label><input type="number" id="txtRoomRate" min="0" step="0.01"></div>
+            <div class="form-group"><label>Discount</label><select id="cboDiscount"></select></div>
+            <div class="form-group"><label>Advance Payment (Php)</label><input type="number" id="txtAdvance" min="0" step="0.01"></div>
+            <div class="form-group"><label>Subtotal (Php)</label><input type="text" id="txtSubTotal" readonly></div>
+            <div class="form-group"><label>Total (Php)</label><input type="text" id="txtTotal" readonly></div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-checkin" id="bttnCheckIn">Check-In</button>
+            <button class="btn-cancel" id="bttnCancel">Clear</button>
+        </div>
+
+        <table id="lvlcheckin">
+            <thead>
+                <tr>
+                    <th>Trans ID</th><th>Guest Name</th><th>Room</th><th>Check-In</th><th>Check-Out</th>
+                    <th>Days</th><th>Children</th><th>Adults</th><th>Advance</th><th>Discount</th><th>Total</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Checkout Form -->
+    <div id="tabCheckout" class="hidden">
+        <div class="form-row">
+            <div class="form-group"><label>Transaction ID</label><input type="text" id="coTransID" readonly></div>
+            <div class="form-group"><label>Guest Name</label><input type="text" id="coGuestName" readonly></div>
+            <div class="form-group"><label>Room Number</label><input type="text" id="coRoomNumber"></div>
+            <div class="form-group"><label>Room Type</label><input type="text" id="coRoomType" readonly></div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group"><label>Check-In Date</label><input type="date" id="coCheckin" readonly></div>
+            <div class="form-group"><label>Check-Out Date</label><input type="date" id="coCheckout" readonly></div>
+            <div class="form-group"><label>No. of Adults</label><input type="number" id="coAdult" readonly></div>
+            <div class="form-group"><label>No. of Children</label><input type="number" id="coChildren" readonly></div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group"><label>Advance Payment (Php)</label><input type="number" id="coAdvance" readonly></div>
+            <div class="form-group"><label>Discount Type</label><input type="text" id="coDiscountType" readonly></div>
+            <div class="form-group"><label>Subtotal (Php)</label><input type="text" id="coSubTotal" readonly></div>
+            <div class="form-group"><label>Total (Php)</label><input type="text" id="coTotal" readonly></div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group"><label>Cash (Php)</label><input type="number" id="coCash" min="0" step="0.01"></div>
+            <div class="form-group"><label>Change (Php)</label><input type="text" id="coChange" readonly></div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-checkout" id="bttnCheckout">Checkout</button>
+            <button class="btn-cancel" id="bttnClear">Clear</button>
+        </div>
+    </div>
+
+    <!-- Crypto Trading Ads -->
+    <div class="crypto-ads">
+        <h3>🚀 Crypto Trading 2025 Ads</h3>
+        <iframe src="https://widget.coinlib.io/widget?type=horizontal_v2&theme=dark" height="80"></iframe>
+        <p>Trade Bitcoin, Ethereum, and top cryptocurrencies safely!</p>
+    </div>
+</div>
+
+<script>
+// --- TAB Navigation ---
+const tabCheckin = document.getElementById('tabCheckin');
+const tabCheckout = document.getElementById('tabCheckout');
+document.getElementById('btnTabCheckin').addEventListener('click', ()=>{tabCheckin.classList.remove('hidden'); tabCheckout.classList.add('hidden'); setActiveTab('btnTabCheckin');});
+document.getElementById('btnTabCheckout').addEventListener('click', ()=>{tabCheckout.classList.remove('hidden'); tabCheckin.classList.add('hidden'); setActiveTab('btnTabCheckout');});
+function setActiveTab(id){document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active')); document.getElementById(id).classList.add('active');}
+
+// --- DATA & DISCOUNTS ---
+let transactionCounter=1;
+let discounts=[{id:1,type:'None',rate:0},{id:2,type:'Senior',rate:0.2},{id:3,type:'Promo',rate:0.1}];
+let checkins=[];
+
+// --- CHECK-IN ---
+const txtTransID=document.getElementById('txtTransID');
+const txtGuestName=document.getElementById('txtGuestName');
+const txtRoomNumber=document.getElementById('txtRoomNumber');
+const txtRoomType=document.getElementById('txtRoomType');
+const txtCheckInDate=document.getElementById('txtCheckInDate');
+const dtCheckOutDate=document.getElementById('dtCheckOutDate');
+const txtAdults=document.getElementById('txtAdults');
+const txtChildren=document.getElementById('txtChildren');
+const txtRoomRate=document.getElementById('txtRoomRate');
+const cboDiscount=document.getElementById('cboDiscount');
+const txtAdvance=document.getElementById('txtAdvance');
+const txtSubTotal=document.getElementById('txtSubTotal');
+const txtTotal=document.getElementById('txtTotal');
+const lvlcheckin=document.querySelector('#lvlcheckin tbody');
+
+function initializeCheckin(){
+    txtTransID.value='TransID - '+String(transactionCounter).padStart(4,'0');
+    const today=new Date().toISOString().split('T')[0];
+    txtCheckInDate.value=today;
+    dtCheckOutDate.value=new Date(Date.now()+86400000).toISOString().split('T')[0];
+    populateDiscounts(); updateTotals();
+}
+function populateDiscounts(){cboDiscount.innerHTML=''; discounts.forEach(d=>{let opt=document.createElement('option'); opt.value=d.id; opt.textContent=d.type; cboDiscount.appendChild(opt);});}
+function calculateDays(){return Math.max(Math.ceil((new Date(dtCheckOutDate.value)-new Date(txtCheckInDate.value))/(1000*60*60*24)),1);}
+function updateTotals(){const rate=parseFloat(txtRoomRate.value)||0; const days=calculateDays(); const discountRate=discounts.find(d=>d.id==cboDiscount.value)?.rate||0; const subtotal=rate*days*(1-discountRate); txtSubTotal.value=subtotal.toFixed(2); const advance=parseFloat(txtAdvance.value)||0; txtTotal.value=Math.max(subtotal-advance,0).toFixed(2);}
+function displayCheckins(){lvlcheckin.innerHTML=''; checkins.forEach(c=>{let row=document.createElement('tr'); row.innerHTML=`<td>${c.transID}</td><td>${c.guestName}</td><td>${c.roomNumber}</td><td>${c.checkIn}</td><td>${c.checkOut}</td><td>${c.days}</td><td>${c.children}</td><td>${c.adults}</td><td>${c.advance.toFixed(2)}</td><td>${c.discountType}</td><td>${c.total.toFixed(2)}</td>`; lvlcheckin.appendChild(row);});}
+function clearCheckinForm(){txtGuestName.value=''; txtRoomNumber.value=''; txtRoomType.value=''; txtAdults.value=0; txtChildren.value=0; txtRoomRate.value=''; cboDiscount.value=''; txtAdvance.value=''; initializeCheckin();}
+
+[txtRoomRate, dtCheckOutDate, txtCheckInDate, txtAdults, txtChildren, txtAdvance, cboDiscount].forEach(el=>el.addEventListener('input', updateTotals));
+
+document.getElementById('bttnCheckIn').addEventListener('click',()=>{
+    if(!txtGuestName.value || !txtRoomNumber.value){alert('Fill all required fields'); return;}
+    const days=calculateDays();
+    const discount=discounts.find(d=>d.id==cboDiscount.value)||{type:'None',rate:0};
+    const subtotal=parseFloat(txtSubTotal.value);
+    const advance=parseFloat(txtAdvance.value)||0;
+    const total=Math.max(subtotal-advance,0);
+    checkins.push({
+        transID: txtTransID.value, guestName: txtGuestName.value, roomNumber: txtRoomNumber.value,
+        roomType: txtRoomType.value, checkIn: txtCheckInDate.value, checkOut: dtCheckOutDate.value,
+        days, children: parseInt(txtChildren.value), adults: parseInt(txtAdults.value),
+        advance, discountType: discount.type, total, subtotal
+    });
+    transactionCounter++; clearCheckinForm(); displayCheckins(); alert('Guest Checked In!');
+});
+document.getElementById('bttnCancel').addEventListener('click', clearCheckinForm);
+
+// --- CHECKOUT ---
+const coTransID=document.getElementById('coTransID');
+const coGuestName=document.getElementById('coGuestName');
+const coRoomNumber=document.getElementById('coRoomNumber');
+const coRoomType=document.getElementById('coRoomType');
+const coCheckin=document.getElementById('coCheckin');
+const coCheckout=document.getElementById('coCheckout');
+const coAdult=document.getElementById('coAdult');
+const coChildren=document.getElementById('coChildren');
+const coAdvance=document.getElementById('coAdvance');
+const coDiscountType=document.getElementById('coDiscountType');
+const coSubTotal=document.getElementById('coSubTotal');
+const coTotal=document.getElementById('coTotal');
+const coCash=document.getElementById('coCash');
+const coChange=document.getElementById('coChange');
+
+let currentCheckout=null;
+coRoomNumber.addEventListener('change', ()=>{
+    const room=coRoomNumber.value;
+    currentCheckout=checkins.find(c=>c.roomNumber===room);
+    if(currentCheckout){
+        coTransID.value=currentCheckout.transID;
+        coGuestName.value=currentCheckout.guestName;
+        coRoomType.value=currentCheckout.roomType;
+        coCheckin.value=currentCheckout.checkIn;
+        coCheckout.value=currentCheckout.checkOut;
+        coAdult.value=currentCheckout.adults;
+        coChildren.value=currentCheckout.children;
+        coAdvance.value=currentCheckout.advance;
+        coDiscountType.value=currentCheckout.discountType;
+        coSubTotal.value=currentCheckout.subtotal.toFixed(2);
+        coTotal.value=currentCheckout.total.toFixed(2);
+        coCash.value=''; coChange.value='';
+    } else {clearCheckoutForm();}
+});
+coCash.addEventListener('input', ()=>{
+    const cash=parseFloat(coCash.value)||0;
+    const total=parseFloat(coTotal.value)||0;
+    coChange.value=cash>=total?(cash-total).toFixed(2):'0.00';
+});
+document.getElementById('bttnCheckout').addEventListener('click', ()=>{
+    if(!currentCheckout){alert('Select a transaction!'); return;}
+    const cash=parseFloat(coCash.value)||0;
+    const total=parseFloat(coTotal.value);
+    if(cash<total){alert('Insufficient cash!'); return;}
+    if(confirm('Confirm Checkout?')){
+        alert('Guest Checked out!');
+        checkins=checkins.filter(c=>c.roomNumber!==currentCheckout.roomNumber);
+        displayCheckins();
+        clearCheckoutForm();
+    }
+});
+document.getElementById('bttnClear').addEventListener('click', clearCheckoutForm);
+function clearCheckoutForm(){coTransID.value=''; coGuestName.value=''; coRoomNumber.value=''; coRoomType.value=''; coCheckin.value=''; coCheckout.value=''; coAdult.value=''; coChildren.value=''; coAdvance.value=''; coDiscountType.value=''; coSubTotal.value=''; coTotal.value=''; coCash.value=''; coChange.value=''; currentCheckout=null;}
+
+initializeCheckin();
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Checkout</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #333;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+  }
+
+  .form-group label {
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  .form-group input,
+  .form-group select {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .form-row .form-group {
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .buttons {
+    text-align: center;
+    margin-top: 25px;
+  }
+
+  .buttons button {
+    padding: 12px 25px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    margin: 0 10px;
+    cursor: pointer;
+    color: #fff;
+  }
+
+  .btn-checkout { background-color: #28a745; }
+  .btn-clear { background-color: #dc3545; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Hotel Checkout</h2>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Transaction ID</label>
+      <input type="text" id="txtTransID" readonly>
+    </div>
+    <div class="form-group">
+      <label>Guest Name</label>
+      <input type="text" id="txtGuestName" readonly>
+    </div>
+    <div class="form-group">
+      <label>Room Number</label>
+      <input type="text" id="txtRoomNumber" placeholder="Select Room">
+    </div>
+    <div class="form-group">
+      <label>Room Type</label>
+      <input type="text" id="txtRoomType" readonly>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Check-In Date</label>
+      <input type="date" id="txtCheckin" readonly>
+    </div>
+    <div class="form-group">
+      <label>Check-Out Date</label>
+      <input type="date" id="txtCheckout" readonly>
+    </div>
+    <div class="form-group">
+      <label>No. of Adults</label>
+      <input type="number" id="txtAdult" readonly>
+    </div>
+    <div class="form-group">
+      <label>No. of Children</label>
+      <input type="number" id="txtChildren" readonly>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Advance Payment (Php)</label>
+      <input type="number" id="txtAdvance" readonly>
+    </div>
+    <div class="form-group">
+      <label>Discount Type</label>
+      <input type="text" id="txtDiscountType" readonly>
+    </div>
+    <div class="form-group">
+      <label>Subtotal (Php)</label>
+      <input type="text" id="txtSubTotal" readonly>
+    </div>
+    <div class="form-group">
+      <label>Total (Php)</label>
+      <input type="text" id="txtTotal" readonly>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Cash (Php)</label>
+      <input type="number" id="txtCash" min="0" step="0.01">
+    </div>
+    <div class="form-group">
+      <label>Change (Php)</label>
+      <input type="text" id="txtChange" readonly>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn-checkout" id="bttnCheckout">Checkout</button>
+    <button class="btn-clear" id="bttnClear">Clear</button>
+  </div>
+</div>
+
+<script>
+  // Sample transaction data
+  let transactions = [
+    {
+      transID: 'TransID - 0001',
+      guestName: 'John Doe',
+      roomNumber: '101',
+      roomType: 'Deluxe',
+      roomRate: 2500,
+      checkin: '2025-12-28',
+      checkout: '2025-12-30',
+      adults: 2,
+      children: 1,
+      advance: 2000,
+      discountType: 'Promo',
+      subtotal: 5000,
+      total: 3000
+    },
+    {
+      transID: 'TransID - 0002',
+      guestName: 'Jane Smith',
+      roomNumber: '102',
+      roomType: 'Suite',
+      roomRate: 4000,
+      checkin: '2025-12-27',
+      checkout: '2025-12-29',
+      adults: 2,
+      children: 2,
+      advance: 3000,
+      discountType: 'None',
+      subtotal: 8000,
+      total: 5000
+    }
+  ];
+
+  const txtTransID = document.getElementById('txtTransID');
+  const txtGuestName = document.getElementById('txtGuestName');
+  const txtRoomNumber = document.getElementById('txtRoomNumber');
+  const txtRoomType = document.getElementById('txtRoomType');
+  const txtCheckin = document.getElementById('txtCheckin');
+  const txtCheckout = document.getElementById('txtCheckout');
+  const txtAdult = document.getElementById('txtAdult');
+  const txtChildren = document.getElementById('txtChildren');
+  const txtAdvance = document.getElementById('txtAdvance');
+  const txtDiscountType = document.getElementById('txtDiscountType');
+  const txtSubTotal = document.getElementById('txtSubTotal');
+  const txtTotal = document.getElementById('txtTotal');
+  const txtCash = document.getElementById('txtCash');
+  const txtChange = document.getElementById('txtChange');
+
+  let currentTransaction = null;
+
+  // Simulate selecting guest/transaction
+  txtRoomNumber.addEventListener('change', () => {
+    const room = txtRoomNumber.value;
+    currentTransaction = transactions.find(t => t.roomNumber === room);
+    if (currentTransaction) {
+      txtTransID.value = currentTransaction.transID;
+      txtGuestName.value = currentTransaction.guestName;
+      txtRoomType.value = currentTransaction.roomType;
+      txtCheckin.value = currentTransaction.checkin;
+      txtCheckout.value = currentTransaction.checkout;
+      txtAdult.value = currentTransaction.adults;
+      txtChildren.value = currentTransaction.children;
+      txtAdvance.value = currentTransaction.advance;
+      txtDiscountType.value = currentTransaction.discountType;
+      txtSubTotal.value = currentTransaction.subtotal.toFixed(2);
+      txtTotal.value = currentTransaction.total.toFixed(2);
+      txtCash.value = '';
+      txtChange.value = '';
+    } else {
+      clearForm();
+    }
+  });
+
+  // Calculate change
+  txtCash.addEventListener('input', () => {
+    const cash = parseFloat(txtCash.value) || 0;
+    const total = parseFloat(txtTotal.value) || 0;
+    txtChange.value = cash >= total ? (cash - total).toFixed(2) : '0.00';
+  });
+
+  // Checkout logic
+  document.getElementById('bttnCheckout').addEventListener('click', () => {
+    if (!currentTransaction) {
+      alert('Please select a transaction to checkout!');
+      return;
+    }
+    const cash = parseFloat(txtCash.value) || 0;
+    const total = parseFloat(txtTotal.value);
+    if (cash < total) {
+      alert('Insufficient cash!');
+      return;
+    }
+    if (confirm('Confirm Checkout?')) {
+      alert('Guest Checked out!');
+      // Simulate updating data
+      currentTransaction = null;
+      clearForm();
+    }
+  });
+
+  document.getElementById('bttnClear').addEventListener('click', clearForm);
+
+  function clearForm() {
+    txtTransID.value = '';
+    txtGuestName.value = '';
+    txtRoomNumber.value = '';
+    txtRoomType.value = '';
+    txtCheckin.value = '';
+    txtCheckout.value = '';
+    txtAdult.value = '';
+    txtChildren.value = '';
+    txtAdvance.value = '';
+    txtDiscountType.value = '';
+    txtSubTotal.value = '';
+    txtTotal.value = '';
+    txtCash.value = '';
+    txtChange.value = '';
+  }
+</script>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guest Booking 2025</title>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color: #fff;
+    margin: 0;
+    padding: 0;
+}
+.dashboard {
+    max-width: 900px;
+    margin: 40px auto;
+    background: rgba(30, 45, 60, 0.95);
+    padding: 30px;
+    border-radius: 18px;
+}
+h2, h3 { text-align: center; margin-bottom: 20px; color: #fff; }
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+input, select {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+}
+button {
+    padding: 12px 25px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 5px;
+}
+button:hover { opacity: 0.9; }
+button.cancel { background:#ff6b6b; color:#fff; }
+button.save { background:#00c7ff; color:#fff; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+th, td { padding: 10px; text-align: center; }
+th { background: rgba(0,0,0,0.3); }
+tr:hover { background: rgba(0,199,255,0.2); cursor: pointer; }
+
+/* --- Crypto Section --- */
+.crypto-section {
+    margin-top: 30px;
+    padding: 20px;
+    background: #111;
+    border-radius: 12px;
+    text-align: center;
+}
+.crypto-section button {
+    background: #28a745;
+    margin-top: 10px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+}
+.crypto-section button:hover { background: #1fa031; }
+.crypto-section input {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    width: 180px;
+    margin: 10px 0;
+}
+.crypto-section p { margin: 10px 0 0; font-size: 14px; color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="dashboard">
+  <h2>Register Client</h2>
+
+  <div class="form-grid">
+    <input id="txtFName" placeholder="First Name">
+    <input id="txtMName" placeholder="Middle Name">
+    <input id="txtLName" placeholder="Last Name">
+    <input id="txtAddress" placeholder="Address">
+    <input id="txtNumber" placeholder="Contact Number">
+    <input id="txtEmail" placeholder="Email (optional)">
+
+    <select id="cboGender">
+      <option value="">Select Gender</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>Other</option>
+    </select>
+  </div>
+
+  <button class="save" onclick="saveGuest()">Save Guest</button>
+  <button class="cancel" onclick="clearForm()">Cancel</button>
+
+  <hr>
+  <h3>Selected Room</h3>
+
+  <div class="form-grid">
+    <input id="roomNumber" placeholder="Room Number" readonly>
+    <input id="roomType" placeholder="Room Type" readonly>
+    <input id="roomRate" placeholder="Room Rate" readonly>
+  </div>
+
+  <hr>
+  <h3>Guest List</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>First</th>
+        <th>Middle</th>
+        <th>Last</th>
+        <th>Address</th>
+        <th>Contact</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="guestTable"></tbody>
+  </table>
+
+  <div class="crypto-section">
+    <h3>💎 Connect Wallet & Pay</h3>
+    <button id="btnConnectWallet">Connect Wallet</button>
+    <p id="walletAddress">Wallet: Not connected</p>
+    <input type="number" id="cryptoAmount" placeholder="Enter payment amount USD">
+    <button id="btnPayCrypto">Pay with Crypto</button>
+    <p id="cryptoMsg"></p>
+  </div>
+
+  <br>
+  <button class="rooms" onclick="rooms()">Rooms</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+<script src="auth.js"></script>
+<script src="guest.js"></script>
+
+<script>
+// --- Web3 / Crypto ---
+let provider, signer, userAddress;
+
+document.getElementById('btnConnectWallet').addEventListener('click', async () => {
+    if(window.ethereum){
+        provider = new ethers.providers.Web3Provider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = provider.getSigner();
+        userAddress = await signer.getAddress();
+        document.getElementById('walletAddress').innerText = 'Wallet: ' + userAddress;
+        alert('Wallet Connected: ' + userAddress);
+    } else {
+        alert('Please install MetaMask or another Web3 wallet!');
+    }
+});
+
+document.getElementById('btnPayCrypto').addEventListener('click', () => {
+    const amountUSD = parseFloat(document.getElementById('cryptoAmount').value);
+    const msg = document.getElementById('cryptoMsg');
+    msg.textContent = '';
+    if(!userAddress){ alert('Connect your wallet first!'); return; }
+    if(isNaN(amountUSD) || amountUSD <= 0){ alert('Enter valid amount'); return; }
+
+    // Simulate crypto payment
+    msg.textContent = `Simulated payment of $${amountUSD.toFixed(2)} from wallet ${userAddress} successful!`;
+});
+</script>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="dashboard">
+<style>* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  background: #f4f7fb;
+}
+
+/* Layout */
+.dashboard {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 240px;
+  background: linear-gradient(180deg, #0d6efd, #0b5ed7);
+  color: white;
+  padding: 20px;
+}
+
+.logo {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 30px;
+}
+
+.sidebar nav a {
+  display: block;
+  color: white;
+  text-decoration: none;
+  padding: 12px 15px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.logout {
+  margin-top: 30px;
+  background: rgba(255, 0, 0, 0.2);
+}
+
+/* Main */
+.main {
+  flex: 1;
+  padding: 25px;
+}
+
+/* Topbar */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.topbar h1 {
+  color: #1f2d3d;
+}
+
+.user {
+  background: white;
+  padding: 8px 15px;
+  border-radius: 20px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Cards */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  transition: transform 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.card h3 {
+  color: #6c757d;
+  font-size: 14px;
+}
+
+.card p {
+  font-size: 28px;
+  font-weight: bold;
+  margin-top: 10px;
+  color: #0d6efd;
+}
+
+/* Table */
+.table-section {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.table-section h2 {
+  margin-bottom: 15px;
+  color: #1f2d3d;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead {
+  background: #f1f5ff;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+}
+
+th {
+  color: #0d6efd;
+  font-weight: 600;
+}
+
+tbody tr {
+  border-bottom: 1px solid #eee;
+}
+
+tbody tr:hover {
+  background: #f8f9ff;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 70px;
+  }
+
+  .sidebar nav a {
+    text-align: center;
+    font-size: 12px;
+  }
+
+  .logo {
+    font-size: 16px;
+  }
+}
+/* WEB3 THEME OVERRIDES */
+body {
+  background: radial-gradient(circle at top, #020617, #000);
+}
+
+/* Sidebar upgrade */
+.sidebar {
+  background: linear-gradient(180deg, #020617, #020617);
+  border-right: 1px solid rgba(0, 255, 255, 0.15);
+}
+
+/* Crypto Ad */
+.crypto-ad {
+  position: relative;
+  margin-top: 30px;
+  border-radius: 16px;
+  overflow: hidden;
+  height: 180px;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 30px rgba(0,255,255,0.15);
+}
+
+.crypto-ad video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.7);
+}
+
+.ad-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(
+    to top,
+    rgba(2,6,23,0.9),
+    transparent
+  );
+}
+
+.ad-overlay h4 {
+  color: #67e8f9;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.ad-overlay p {
+  font-size: 12px;
+  color: #e5e7eb;
+  margin: 4px 0 10px;
+}
+
+.ad-overlay button {
+  background: linear-gradient(90deg, #22d3ee, #3b82f6);
+  border: none;
+  color: black;
+  font-weight: 600;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.ad-overlay button:hover {
+  box-shadow: 0 0 20px #22d3ee;
+}
+.crypto-ad.animated {
+  background: linear-gradient(
+    120deg,
+    #020617,
+    #0ea5e9,
+    #020617
+  );
+  background-size: 300% 300%;
+  animation: glow 6s ease infinite;
+}
+
+@keyframes glow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.crypto-widget {
+  margin-top: 30px;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(16px);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 0 40px rgba(0,255,255,0.12);
+  border: 1px solid rgba(0,255,255,0.15);
+}
+
+.crypto-widget h2 {
+  color: #67e8f9;
+  margin-bottom: 15px;
+}
+
+.prices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px,1fr));
+  gap: 15px;
+}
+
+.price-card {
+  background: rgba(2,6,23,0.9);
+  border-radius: 14px;
+  padding: 15px;
+  text-align: center;
+  transition: transform 0.3s;
+}
+
+.price-card:hover {
+  transform: translateY(-5px);
+}
+
+.price-card h4 {
+  color: #e5e7eb;
+  font-size: 14px;
+}
+
+.price-card p {
+  font-size: 18px;
+  font-weight: bold;
+  color: #22d3ee;
+}
+.crypto-widget {
+  margin-top: 30px;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(16px);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 0 40px rgba(0,255,255,0.12);
+  border: 1px solid rgba(0,255,255,0.15);
+}
+
+.crypto-widget h2 {
+  color: #67e8f9;
+  margin-bottom: 15px;
+}
+
+.prices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px,1fr));
+  gap: 15px;
+}
+
+.price-card {
+  background: rgba(2,6,23,0.9);
+  border-radius: 14px;
+  padding: 15px;
+  text-align: center;
+  transition: transform 0.3s;
+}
+
+.price-card:hover {
+  transform: translateY(-5px);
+}
+
+.price-card h4 {
+  color: #e5e7eb;
+  font-size: 14px;
+}
+
+.price-card p {
+  font-size: 18px;
+  font-weight: bold;
+  color: #22d3ee;
+}
+.ad-rotation {
+  margin-top: 25px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 30px rgba(59,130,246,0.25);
+}
+
+.ad-rotation img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+
+.ad-info {
+  padding: 12px;
+}
+
+.ad-info h4 {
+  color: #67e8f9;
+  font-size: 14px;
+}
+
+.ad-info p {
+  font-size: 12px;
+  color: #e5e7eb;
+  margin: 6px 0;
+}
+
+.ad-info a {
+  display: inline-block;
+  background: linear-gradient(90deg,#22d3ee,#3b82f6);
+  color: black;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  text-decoration: none;
+}
+</style>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h2 class="logo">Admin</h2>
+    <nav>
+      <a class="active" href="#">Dashboard</a>
+      <a href="room.html">Users</a>
+      <a href="accountant.html">Reports</a>
+      <a href="reserve.html">Google Sheets</a>
+      <a href="discount.html">Settings</a>
+      <a class="logout" href="index.html">Logout</a>
+    </nav>
+<div class="crypto-ad">
+  <video autoplay muted loop playsinline>
+    <source src="crypto-ad.mp4" type="video/mp4">
+  </video>
+
+  <div class="ad-overlay">
+    <h4>Trade Crypto Smarter</h4>
+    <p>AI Signals • Low Fees • Web3 Ready</p>
+    <button>Start Trading</button>
+  </div>
+</div>
+
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <header class="topbar">
+      <h1>Dashboard Overview</h1>
+      <span class="user">👤 Admin</span>
+    </header>
+
+    <!-- Cards -->
+    <section class="cards">
+      <div class="card">
+        <h3>Total Records</h3>
+        <p>5,345</p>
+      </div>
+      <div class="card">
+        <h3>New Entries</h3>
+        <p>786</p>
+      </div>
+      <div class="card">
+        <h3>Errors</h3>
+        <p>13</p>
+      </div>
+    </section>
+
+    <!-- Table -->
+    <section class="table-section">
+      <h2>Recent Submissions</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Message</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="dataTable"></tbody>
+
+      </table>
+    </section>
+
+  </main>
+</div>
+<form id="myForm">
+  <input type="text" id="name" placeholder="Name" required />
+  <input type="email" id="email" placeholder="Email" required />
+  <textarea id="message" placeholder="Message"></textarea>
+  <button type="submit">Submit</button>
+</form>
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbzhHTP-fFy64C0bGDEt8fgW1ZuFYww1qiwZsST53zsE-aCNxTiDdjZmF5u_3mPUOqOj/exec";
+
+document.getElementById("myForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  fetch(scriptURL, {
+    method: "POST",
+    body: JSON.stringify({
+      name: name.value,
+      email: email.value,
+      message: message.value
+    })
+  })
+  .then(res => res.json())
+  .then(data => alert("Data saved!"))
+  .catch(err => console.error(err));
+});
+</script>
+<script>
+fetch("https://script.google.com/macros/s/AKfycbzhHTP-fFy64C0bGDEt8fgW1ZuFYww1qiwZsST53zsE-aCNxTiDdjZmF5u_3mPUOqOj/exec")
+  .then(res => res.json())
+  .then(data => {
+    console.log(data);
+    data.forEach(row => {
+      document.body.innerHTML += `<p>${row.Name} - ${row.Message}</p>`;
+    });
+  });
+</script>
+<button onclick="location.href='charts.html'">
+  View Analytics →
+</button>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Discount Management 2025</title>
+<style>
+body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+.container {
+    max-width: 750px;
+    margin: 50px auto;
+    background: rgba(40, 60, 70, 0.95);
+    padding: 30px;
+    border-radius: 18px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+input {
+    padding: 8px;
+    border-radius: 6px;
+    border: none;
+    outline: none;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 20px 0;
+}
+
+button {
+    padding: 10px 25px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.save {
+    background: #00c7ff;
+}
+
+.cancel {
+    background: #ff6b6b;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background: rgba(0,0,0,0.3);
+}
+
+tr:hover {
+    background: rgba(0,199,255,0.2);
+    cursor: pointer;
+}
+
+/* --- Crypto Section --- */
+.crypto-section {
+    margin-top: 30px;
+    padding: 20px;
+    background: #111;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.crypto-section button {
+    background: #28a745;
+    margin-top: 10px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.crypto-section button:hover {
+    background: #1fa031;
+}
+
+.crypto-section input {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    width: 150px;
+    margin: 10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Discount Management</h2>
+
+    <div class="form-row">
+        <label>Discount Type</label>
+        <input id="txtType">
+    </div>
+
+    <div class="form-row">
+        <label>Discount Rate (%)</label>
+        <input id="txtRate" onkeypress="return numbersOnly(event)">
+    </div>
+
+    <div class="actions">
+        <button class="save" id="btnSave" onclick="saveDiscount()">Save</button>
+        <button class="cancel" onclick="clearForm()">Cancel</button>
+    </div>
+
+    <table id="discountTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Discount Type</th>
+                <th>Rate (%)</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <!-- Crypto / Web3 Section -->
+    <div class="crypto-section">
+        <h3>💎 Connect Your Wallet</h3>
+        <button id="btnConnectWallet">Connect Wallet</button>
+        <p id="walletAddress">Wallet: Not connected</p>
+        <input type="number" id="cryptoAmount" placeholder="Enter amount in USD">
+        <button id="btnPayCrypto">Pay with Crypto</button>
+        <p id="cryptoMsg"></p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+<script>
+let discounts = [];
+let updateMode = false;
+let selectedId = null;
+
+/* NUMERIC ONLY */
+function numbersOnly(e) {
+    const char = String.fromCharCode(e.which);
+    if (!/[0-9.]/.test(char)) {
+        e.preventDefault();
+        return false;
+    }
+}
+
+/* LOAD */
+window.onload = displayDiscounts;
+
+/* DISPLAY */
+function displayDiscounts() {
+    const tbody = document.querySelector("#discountTable tbody");
+    tbody.innerHTML = "";
+
+    discounts.forEach(d => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${d.id}</td>
+            <td>${d.type}</td>
+            <td>${d.rate}</td>
+        `;
+        row.ondblclick = () => selectDiscount(d);
+        tbody.appendChild(row);
+    });
+}
+
+/* SAVE / UPDATE */
+function saveDiscount() {
+    const type = txtType.value.trim();
+    const rate = txtRate.value.trim();
+
+    if (!type || !rate) {
+        alert("Fill All Fields!");
+        return;
+    }
+
+    if (!confirm("Save Discount Info?")) return;
+
+    if (!updateMode) {
+        discounts.push({
+            id: discounts.length + 1,
+            type,
+            rate,
+            status: "Active"
+        });
+    } else {
+        const d = discounts.find(x => x.id === selectedId);
+        d.type = type;
+        d.rate = rate;
+    }
+
+    alert("Data saved successfully!");
+    clearForm();
+    displayDiscounts();
+}
+
+/* DOUBLE CLICK UPDATE */
+function selectDiscount(discount) {
+    if (!confirm("Update selected Item?")) return;
+
+    selectedId = discount.id;
+    txtType.value = discount.type;
+    txtRate.value = discount.rate;
+    updateMode = true;
+    btnSave.textContent = "Update";
+}
+
+/* CANCEL */
+function clearForm() {
+    txtType.value = "";
+    txtRate.value = "";
+    updateMode = false;
+    selectedId = null;
+    btnSave.textContent = "Save";
+}
+
+/* --- Web3 / Crypto --- */
+let provider, signer, userAddress;
+
+document.getElementById('btnConnectWallet').addEventListener('click', async () => {
+    if(window.ethereum){
+        provider = new ethers.providers.Web3Provider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = provider.getSigner();
+        userAddress = await signer.getAddress();
+        document.getElementById('walletAddress').innerText = 'Wallet: ' + userAddress;
+        alert('Wallet Connected: ' + userAddress);
+    } else {
+        alert('Please install MetaMask or any Web3 wallet!');
+    }
+});
+
+document.getElementById('btnPayCrypto').addEventListener('click', () => {
+    const amountUSD = parseFloat(document.getElementById('cryptoAmount').value);
+    const msg = document.getElementById('cryptoMsg');
+    msg.textContent = '';
+    if(!userAddress){ alert('Connect your wallet first!'); return; }
+    if(isNaN(amountUSD) || amountUSD <= 0){ alert('Enter valid amount'); return; }
+
+    // Simulate payment
+    msg.textContent = `Simulated payment of $${amountUSD.toFixed(2)} from wallet ${userAddress} successful!`;
+});
+
+function openCheckinPage() {
+     window.location.href= "check in out form.html";
+}
+</script>
+<div class="navbar">
+   <div>
+        <button onclick="openCheckinPage()"> Check In Form</button>
+   </div>
+</body>
+</html>
+
+const selectedRoom = JSON.parse(localStorage.getItem("selectedRoom"));
+
+//-if (!selectedRoom) {
+  alert("Please select a room first");
+  window.location.href = "room.html";
+}
+document.addEventListener("DOMContentLoaded", () => {
+  roomNumber.value = selectedRoom.number;
+  roomType.value = selectedRoom.type;
+  roomRate.value = selectedRoom.rate;
+});
+
+// Load guests on page load
+document.addEventListener("DOMContentLoaded", renderGuests);
+
+function saveGuest() {
+  const fname = txtFName.value.trim();
+  const mname = txtMName.value.trim();
+  const lname = txtLName.value.trim();
+  const address = txtAddress.value.trim();
+  const number = txtNumber.value.trim();
+  const email = txtEmail.value.trim();
+  const gender = cboGender.value;
+
+  const status = "Active";
+  const remarks = "Available";
+
+  if (!fname || !mname || !lname || !address || !number) {
+    alert("Please Fill All Fields");
+    return;
+  }
+const guest = {
+  id: Date.now(),
+  fname,
+  mname,
+  lname,
+  address,
+  number,
+  email,
+  gender,
+  status: "Checked-In",
+  roomNumber: selectedRoom.number,
+  roomRate: selectedRoom.rate
+};
+
+
+  const guests = JSON.parse(localStorage.getItem("tblGuest")) || [];
+  guests.push(guest);
+  localStorage.setItem("tblGuest", JSON.stringify(guests));
+// MARK ROOM AS OCCUPIED
+let rooms = JSON.parse(localStorage.getItem("tblRoom")) || [];
+rooms = rooms.map(r =>
+  r.number === selectedRoom.number
+    ? { ...r, status: "Occupied" }
+    : r
+);
+localStorage.setItem("tblRoom", JSON.stringify(rooms));
+
+// CLEAR SELECTED ROOM
+localStorage.removeItem("selectedRoom");
+
+  alert("Guest Added!");
+  clearForm();
+  renderGuests();
+}
+
+function renderGuests() {
+  const guests = JSON.parse(localStorage.getItem("tblGuest")) || [];
+  const table = document.getElementById("guestTable");
+  table.innerHTML = "";
+
+  guests.forEach(g => {
+    const row = `
+      <tr>
+        <td>${g.id}</td>
+        <td>${g.fname}</td>
+        <td>${g.mname}</td>
+        <td>${g.lname}</td>
+        <td>${g.address}</td>
+        <td>${g.number}</td>
+        <td>${g.status}</td>
+      </tr>`;
+    table.innerHTML += row;
+  });
+}
+
+function clearForm() {
+  txtFName.value = "";
+  txtMName.value = "";
+  txtLName.value = "";
+  txtAddress.value = "";
+  txtNumber.value = "";
+  txtEmail.value = "";
+  cboGender.value = "";
+}
+const user = localStorage.getItem("loggedInUser");
+if (user !== "admin") {
+  alert("Access denied");
+  window.location.href = "index.html";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Login 2025</title>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    display:flex; justify-content:center; align-items:center; height:100vh; margin:0;
+    flex-direction: column;
+}
+.login-container {
+    background:#fff; padding:40px; border-radius:20px; box-shadow:0 10px 25px rgba(0,0,0,0.2); text-align:center; width:350px;
+    transition: transform 0.3s;
+    z-index:1;
+}
+.login-container:hover { transform: scale(1.02); }
+h2 { margin-bottom:30px; color:#333; }
+select, input {
+    width:100%; padding:12px; margin:10px 0; border-radius:12px; border:1px solid #ccc; font-size:16px;
+}
+button {
+    width:100%; padding:12px; margin-top:15px; border:none; border-radius:12px; background:#007bff; color:#fff; font-weight:bold; font-size:16px; cursor:pointer;
+    transition:0.3s;
+}
+button:hover { background:#0056b3; }
+#error { color:red; margin-top:10px; font-weight:600; }
+
+.crypto-login {
+    margin-top:25px; padding:20px; background:#111; color:#fff; border-radius:20px; text-align:center;
+    box-shadow: 0 0 20px rgba(0,199,255,0.3);
+}
+.crypto-login button { background:#28a745; margin-top:10px; }
+.crypto-login button:hover { background:#1fa031; }
+.crypto-login p, .crypto-login input { margin-top:10px; }
+.crypto-login input { width:80%; padding:8px; border-radius:8px; border:none; font-size:14px; }
+
+/* Crypto ticker at bottom */
+.crypto-ticker {
+    position: fixed; bottom:0; left:0; width:100%; background:#111; color:#0ff; overflow:hidden;
+    font-family: monospace; padding:10px 0; white-space:nowrap; box-shadow:0 -5px 15px rgba(0,0,0,0.3);
+}
+.crypto-ticker span {
+    display:inline-block; padding:0 30px; font-weight:bold; font-size:14px;
+    animation: scroll-left 25s linear infinite;
+}
+@keyframes scroll-left {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+}
+</style>
+</head>
+<body>
+
+<div class="login-container">
+  <h2>System Login</h2>
+
+  <select id="role">
+    <option value="">Select Role</option>
+    <option value="admin">Admin</option>
+    <option value="client">Client</option>
+  </select>
+
+  <input type="password" id="password" placeholder="Enter Password">
+  <button onclick="login()">Login</button>
+  <p id="error"></p>
+
+  <!-- Crypto / Web3 Section -->
+  <div class="crypto-login">
+    <h3>💎 Connect Your Wallet</h3>
+    <button id="btnConnectWallet">Connect Wallet</button>
+    <p id="walletAddress">Wallet: Not connected</p>
+    <input type="number" id="cryptoAmount" placeholder="Enter amount in USD">
+    <button id="btnPayCrypto">Pay with Crypto</button>
+    <p id="cryptoMsg"></p>
+  </div>
+</div>
+
+<!-- Crypto Ticker -->
+<div class="crypto-ticker" id="cryptoTicker">
+    <span>Loading crypto prices...</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+<script>
+// --- Role-based Login ---
+function login() {
+    const role = document.getElementById('role').value;
+    const password = document.getElementById('password').value;
+    const error = document.getElementById('error');
+    error.textContent = '';
+
+    if(!role || !password) {
+        error.textContent = 'Please select role and enter password!';
+        return;
+    }
+
+    const credentials = {
+        admin: 'admin123',
+        client: 'client123'
+    };
+
+    if(credentials[role] && credentials[role] === password){
+        alert('Login successful as '+role+'!');
+        window.location.href = role + '.html'; // Redirect to role page
+    } else {
+        error.textContent = 'Invalid role or password!';
+    }
+}
+
+// --- Web3 / Crypto Payment ---
+let provider, signer, userAddress;
+
+document.getElementById('btnConnectWallet').addEventListener('click', async () => {
+    if(window.ethereum){
+        provider = new ethers.providers.Web3Provider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = provider.getSigner();
+        userAddress = await signer.getAddress();
+        document.getElementById('walletAddress').innerText = 'Wallet: ' + userAddress;
+        alert('Wallet Connected: ' + userAddress);
+    } else {
+        alert('Install MetaMask or any Web3 wallet!');
+    }
+});
+
+document.getElementById('btnPayCrypto').addEventListener('click', () => {
+    const amountUSD = parseFloat(document.getElementById('cryptoAmount').value);
+    const msg = document.getElementById('cryptoMsg');
+    msg.textContent = '';
+    if(!userAddress){ alert('Connect your wallet first!'); return; }
+    if(isNaN(amountUSD) || amountUSD <= 0){ alert('Enter valid amount'); return; }
+
+    msg.textContent = `✅ Simulated payment of $${amountUSD.toFixed(2)} from wallet ${userAddress} successful!`;
+});
+
+// --- Crypto Price Ticker ---
+async function fetchCryptoPrices() {
+    try {
+        const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,cardano&vs_currencies=usd');
+        const data = await response.json();
+        const ticker = document.getElementById('cryptoTicker');
+        ticker.innerHTML = `
+            <span>BTC: $${data.bitcoin.usd} | ETH: $${data.ethereum.usd} | ADA: $${data.cardano.usd}</span>
+        `;
+    } catch(err) {
+        console.error(err);
+    }
+}
+
+// Update ticker every 5 seconds
+fetchCryptoPrices();
+setInterval(fetchCryptoPrices, 10000);
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reservation Form</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #1c2833; color: #fff; margin: 0; padding: 0;}
+  .dashboard { max-width: 900px; margin: 40px auto; background: rgba(30,45,60,0.95); padding: 30px; border-radius: 18px; }
+  h2 { text-align: center; margin-bottom: 20px; }
+  .reserve-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+  .field { display: flex; align-items: center; gap: 5px; margin-bottom: 10px; }
+  .field label { width: 120px; font-size: 14px; }
+  .field input, .field select { flex: 1; padding: 6px; border-radius: 5px; border: none; }
+  .spin-btn { padding: 5px 8px; cursor: pointer; }
+  .actions { display: flex; justify-content: center; gap: 20px; margin-top: 20px; }
+  button { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; }
+  button.cancel { background:#ff6b6b; color:#fff; }
+  button.save { background:#00c7ff; color:#fff; }
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+  th, td { padding: 10px; text-align: center; }
+  th { background: rgba(0,0,0,0.3); }
+  tr:hover { background: rgba(0,199,255,0.2); cursor: pointer; }
+
+  /* Crypto Ad Section */
+  .crypto-ad {
+    margin-top: 40px;
+    background: linear-gradient(90deg,#1a1a1a,#111);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    color: #00c7ff;
+    font-weight: bold;
+    font-size: 16px;
+    box-shadow: 0 0 15px rgba(0,199,255,0.4);
+  }
+  .crypto-ad a {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 20px;
+    background: #28a745;
+    border-radius: 8px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  .crypto-ad a:hover {
+    background: #1fa031;
+  }
+</style>
+</head>
+<body>
+
+<div class="dashboard">
+  <h2>Reservation Form</h2>
+
+  <div class="field">
+    <label>Transaction ID</label>
+    <input id="txtTransID" readonly>
+  </div>
+
+  <div class="reserve-grid">
+    <!-- LEFT COLUMN -->
+    <div>
+      <div class="field">
+        <label>Guest Name</label>
+        <input id="txtGuestName" readonly>
+        <button onclick="searchGuest()">...</button>
+      </div>
+
+      <div class="field">
+        <label>Room Number</label>
+        <input id="txtRoomNumber" readonly>
+        <button onclick="searchRoom()">...</button>
+      </div>
+
+      <div class="field">
+        <label>Room Type</label>
+        <input id="txtRoomType" readonly>
+      </div>
+
+      <div class="field">
+        <label>Room Rate</label>
+        <input id="txtRoomRate" readonly>
+      </div>
+
+      <div class="field">
+        <label>Check In Date</label>
+        <input type="date" id="dtCheckInDate">
+      </div>
+
+      <div class="field">
+        <label>Check Out Date</label>
+        <input type="date" id="dtCheckOutDate">
+      </div>
+
+      <div class="field">
+        <label>No. of Days</label>
+        <input id="txtDaysNumber" readonly>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div>
+      <div class="field">
+        <label>No. of Adults</label>
+        <button class="spin-btn" onclick="changeAdult(-1)">&lt;</button>
+        <input id="txtAdults" value="0">
+        <button class="spin-btn" onclick="changeAdult(1)">&gt;</button>
+      </div>
+
+      <div class="field">
+        <label>No. of Children</label>
+        <button class="spin-btn" onclick="changeChild(-1)">&lt;</button>
+        <input id="txtChildren" value="0">
+        <button class="spin-btn" onclick="changeChild(1)">&gt;</button>
+      </div>
+
+      <div class="field">
+        <label>Discount Type</label>
+        <select id="cboDiscount"></select>
+      </div>
+
+      <div class="field">
+        <label>Sub Total</label>
+        <input id="txtSubTotal" readonly>
+      </div>
+
+      <div class="field">
+        <label>Advance Payment</label>
+        <input id="txtAdvance">
+      </div>
+
+      <div class="field">
+        <label>Total</label>
+        <input id="txtTotal" readonly>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="save" onclick="reserve()">Reserve</button>
+    <button class="cancel" onclick="cancelReserve()">Cancel</button>
+  </div>
+
+  <!-- Crypto Trading Ad Banner -->
+  <div class="crypto-ad">
+    🚀 Trade Crypto 24/7 with top-rated Web3 exchanges!  
+    <br>
+    <a href="https://www.binance.com/" target="_blank">Start Trading Now</a>
+  </div>
+
+</div>
+
+<script>
+const SHEET_API = "https://script.google.com/macros/s/AKfycbyFPVN3wnwFMLK7NfgSqvlGB5Wy4efYFXTs7Bzgp_ToNoLKwni00iud0-HiCZ1K-AKk/exec";
+let discounts = [{id:1,type:"None",rate:0},{id:2,type:"Promo 10%",rate:0.1},{id:3,type:"VIP 20%",rate:0.2}];
+
+window.onload = function(){
+    populateDiscounts();
+    generateTransID();
+};
+
+function populateDiscounts(){
+    const cbo = document.getElementById("cboDiscount");
+    discounts.forEach(d=>{
+        let option = document.createElement("option");
+        option.value = d.id;
+        option.text = d.type;
+        cbo.add(option);
+    });
+}
+
+function generateTransID(){
+    document.getElementById("txtTransID").value = "TRANS-" + Math.floor(Math.random()*9000+1000);
+}
+
+function changeAdult(val){
+    let input = document.getElementById("txtAdults");
+    input.value = Math.max(0, parseInt(input.value)+val);
+    calculateTotals();
+}
+
+function changeChild(val){
+    let input = document.getElementById("txtChildren");
+    input.value = Math.max(0, parseInt(input.value)+val);
+    calculateTotals();
+}
+
+function calculateTotals(){
+    const rate = parseFloat(document.getElementById("txtRoomRate").value) || 0;
+    const adults = parseInt(document.getElementById("txtAdults").value)||0;
+    const children = parseInt(document.getElementById("txtChildren").value)||0;
+    const days = parseInt(document.getElementById("txtDaysNumber").value)||1;
+    let subtotal = (adults+children)*rate*days;
+    let discountRate = discounts.find(d=>d.id==document.getElementById("cboDiscount").value)?.rate||0;
+    subtotal = subtotal - (subtotal*discountRate);
+    document.getElementById("txtSubTotal").value = subtotal.toFixed(2);
+    let advance = parseFloat(document.getElementById("txtAdvance").value)||0;
+    document.getElementById("txtTotal").value = (subtotal-advance).toFixed(2);
+}
+
+function searchGuest(){ alert("Implement guest search"); }
+function searchRoom(){ alert("Implement room search"); }
+
+function reserve(){
+    const data = {
+        transID: document.getElementById("txtTransID").value,
+        guestName: document.getElementById("txtGuestName").value,
+        roomNumber: document.getElementById("txtRoomNumber").value,
+        roomType: document.getElementById("txtRoomType").value,
+        roomRate: document.getElementById("txtRoomRate").value,
+        checkIn: document.getElementById("dtCheckInDate").value,
+        checkOut: document.getElementById("dtCheckOutDate").value,
+        adults: document.getElementById("txtAdults").value,
+        children: document.getElementById("txtChildren").value,
+        discount: document.getElementById("cboDiscount").value,
+        subtotal: document.getElementById("txtSubTotal").value,
+        advance: document.getElementById("txtAdvance").value,
+        total: document.getElementById("txtTotal").value
+    };
+
+    if(!data.guestName || !data.roomNumber){
+        alert("Please fill Guest Name and Room Number!");
+        return;
+    }
+
+    fetch(SHEET_API + "?action=addReservation", {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" }
+    })
+    .then(res=>res.json())
+    .then(res=>{
+        alert(res.message || "Reservation Saved!");
+        cancelReserve();
+        generateTransID();
+    })
+    .catch(err=>{
+        console.error(err);
+        alert("Error saving reservation.");
+    });
+}
+
+function cancelReserve(){
+    document.getElementById("txtGuestName").value = "";
+    document.getElementById("txtRoomNumber").value = "";
+    document.getElementById("txtRoomType").value = "";
+    document.getElementById("txtRoomRate").value = "";
+    document.getElementById("txtAdults").value = "0";
+    document.getElementById("txtChildren").value = "0";
+    document.getElementById("txtDaysNumber").value = "1";
+    document.getElementById("cboDiscount").selectedIndex = 0;
+    document.getElementById("txtSubTotal").value = "";
+    document.getElementById("txtAdvance").value = "";
+    document.getElementById("txtTotal").value = "";
+}
+
+function opensDiscountPage() {
+     window.location.href = "discount.html";
+}
+</script>
+      <div class="navbar">
+        <div>
+              <button onclick="opensDiscountPage()">Discounts Portal</button>
+        </div>
+     </div>
+</body>
+</html>
+
+function loadDiscounts() {
+    const discountSelect = document.getElementById("discountType");
+
+    discounts.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.rate;
+        opt.text = d.type + " (" + d.rate + "%)";
+        discountSelect.appendChild(opt);
+    });
+}
+total = subtotal - (subtotal * discountRate / 100);
+total = subtotal - (subtotal * discountRate / 100);
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Room Management - 2025 Web3 Theme</title>
+<style>
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color: #fff;
+    margin:0; padding:0;
+}
+.container {
+    max-width: 950px;
+    margin: 30px auto;
+    background: rgba(30,40,60,0.95);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0,199,255,0.4);
+}
+h2 { text-align:center; margin-bottom:20px; }
+
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap:15px;
+    margin-bottom:15px;
+}
+.form-row label {
+    width: 130px;
+    font-weight:bold;
+}
+.form-row input {
+    flex:1;
+    padding:8px;
+    border-radius:8px;
+    border:none;
+    background: rgba(255,255,255,0.05);
+    color:#fff;
+}
+button {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+}
+button.save { background:#00c7ff; color:#000; }
+button.cancel { background:#ff6b6b; color:#fff; }
+
+table {
+    width:100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+th, td {
+    padding:10px;
+    text-align:center;
+}
+th { background: rgba(0,0,0,0.3); }
+tr:hover { background: rgba(0,199,255,0.2); cursor:pointer; }
+
+/* Crypto Banner */
+.crypto-banner {
+    margin-top: 30px;
+    background: linear-gradient(90deg,#111,#1a1a1a);
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    color: #00ffea;
+    font-weight: bold;
+    font-size:16px;
+    box-shadow: 0 0 25px rgba(0,255,234,0.5);
+}
+.crypto-banner a {
+    display: inline-block;
+    margin-top:10px;
+    padding:10px 20px;
+    background:#28a745;
+    border-radius:8px;
+    color:#fff;
+    text-decoration:none;
+    font-weight:bold;
+}
+.crypto-tickers {
+    display:flex;
+    justify-content:center;
+    gap:25px;
+    margin-top:15px;
+    font-size:14px;
+}
+.crypto-ticker { color:#00ffea; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Room Management</h2>
+
+    <div class="form-row">
+        <label>Room Number</label>
+        <input id="txtID">
+    </div>
+    <div class="form-row">
+        <label>Room Type</label>
+        <input id="txtRoomType">
+    </div>
+    <div class="form-row">
+        <label>Room Rate</label>
+        <input id="txtRoomRate">
+    </div>
+    <div class="form-row">
+        <label>Number of Occupancy</label>
+        <input id="txtNoOfOccupancy">
+    </div>
+
+    <div class="form-row">
+        <button class="save" id="btnSave" onclick="saveRoom()">Save</button>
+        <button class="cancel" onclick="cancelRoom()">Cancel</button>
+    </div>
+
+    <table id="roomTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Room Number</th>
+                <th>Room Type</th>
+                <th>Room Rate</th>
+                <th>No of Occupancy</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <!-- Crypto Banner -->
+    <div class="crypto-banner">
+        🚀 Live Crypto Prices  
+        <div class="crypto-tickers">
+            <div class="crypto-ticker" id="btcPrice">BTC: $0</div>
+            <div class="crypto-ticker" id="ethPrice">ETH: $0</div>
+        </div>
+        <a href="https://www.binance.com/" target="_blank">Start Trading</a>
+    </div>
+</div>
+
+<script>
+let rooms = [];
+let updateMode = true;
+let selectedId = null;
+
+// Load initial room display
+window.onload = function(){
+    displayRooms();
+    fetchCryptoPrices();
+    setInterval(fetchCryptoPrices, 5000);
+};
+
+function displayRooms(){
+    const tbody = document.querySelector("#roomTable tbody");
+    tbody.innerHTML="";
+    rooms.forEach(r=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML=`<td>${r.id}</td><td>${r.number}</td><td>${r.type}</td><td>${r.rate}</td><td>${r.occupancy}</td>`;
+        tr.ondblclick = ()=>selectRoom(r);
+        tbody.appendChild(tr);
+    });
+}
+
+function saveRoom(){
+    const number = txtID.value.trim();
+    const type = txtRoomType.value.trim();
+    const rate = txtRoomRate.value.trim();
+    const occupancy = txtNoOfOccupancy.value.trim();
+
+    if(!number || !type || !rate || !occupancy){
+        alert("Please Fill All Fields!");
+        return;
+    }
+
+    if(!updateMode){
+        // Check if room exists
+        if(rooms.find(r=>r.number===number)){
+            alert("Room Number Exists!");
+            return;
+        }
+        rooms.push({
+            id: rooms.length+1,
+            number, type, rate, occupancy
+        });
+        alert("Room Added!");
+    }else{
+        const r = rooms.find(r=>r.id===selectedId);
+        r.number=number; r.type=type; r.rate=rate; r.occupancy=occupancy;
+        alert("Room Updated!");
+        updateMode=false;
+        selectedId=null;
+        btnSave.textContent="Save";
+    }
+    cancelRoom();
+    displayRooms();
+}
+
+function cancelRoom(){
+    txtID.value="";
+    txtRoomType.value="";
+    txtRoomRate.value="";
+    txtNoOfOccupancy.value="";
+    updateMode=false;
+    selectedId=null;
+    btnSave.textContent="Save";
+}
+
+function selectRoom(room){
+    if(!confirm("Update selected Room?")) return;
+    selectedId=room.id;
+    txtID.value=room.number;
+    txtRoomType.value=room.type;
+    txtRoomRate.value=room.rate;
+    txtNoOfOccupancy.value=room.occupancy;
+    updateMode=true;
+    btnSave.textContent="Update";
+}
+
+// Live crypto price fetch (CoinGecko API)
+function fetchCryptoPrices(){
+    fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd')
+    .then(res=>res.json())
+    .then(data=>{
+        document.getElementById("btcPrice").textContent=`BTC: $${data.bitcoin.usd}`;
+        document.getElementById("ethPrice").textContent=`ETH: $${data.ethereum.usd}`;
+    })
+    .catch(err=>console.error("Crypto price fetch error:",err));
+}
+// load guests page
+function opensreservationPage() {
+     window.location.href = "reserve.html";
+}
+
+</script>
+<div class="navbar">
+   
+   <div>
+         <button onclick="opensreservationPage()">View Reservation Page</button>
+        
+      </div>
+  <div class="navbars">
+    <div>📊 Back to guests page</div>
+    <a href="index.html">← Back</a>
+</div>
+         
+</body>
+</html>
+
+const SHEET_API = "https://script.google.com/macros/s/AKfycbyFPVN3wnwFMLK7NfgSqvlGB5Wy4efYFXTs7Bzgp_ToNoLKwni00iud0-HiCZ1K-AKk/exec";
+// EMPLOYEE ONLY ACCESS
+const user = localStorage.getItem("loggedInUser");
+if (user !== "employee") {
+  alert("Access denied");
+  window.location.href = "dashboard.html";
+}
+
+let data = [];
+
+fetch(SHEET_API)
+  .then(res => res.json())
+  .then(rows => {
+    data = rows.map(r => ({
+      id: r[0],
+      type: r[1],
+      rate: r[2],
+      status: r[3]
+    }));
+    renderSheet();
+  });
+;fetch(SHEET_API, {
+  method: "POST",
+  body: JSON.stringify(
+    data.map(d => [d.id, d.type, d.rate, d.status])
+  )
+});
+
+
+// LOAD ROOMS
+document.addEventListener("DOMContentLoaded", displayRooms);
+
+function getRooms() {
+  return JSON.parse(localStorage.getItem("tblRoom")) || [];
+}
+//display rooms
+function displayRooms() {
+  const rooms = getRooms();
+  const table = document.getElementById("roomTable");
+  table.innerHTML = "";
+
+  rooms.forEach(room => {
+    const disabled = room.status === "Occupied" ? "disabled" : "";
+
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${room.id}</td>
+      <td>${room.number}</td>
+      <td>${room.type}</td>
+      <td>${room.rate}</td>
+      <td>${room.occupancy}</td>
+      <td>
+        <button ${disabled} onclick='selectRoom(${JSON.stringify(room)})'>
+          Select
+        </button>
+      </td>
+    `;
+    table.appendChild(row);
+  });
+}
+
+
+// SAVE / UPDATE ROOM
+function saveRoom() {
+  const number = txtID.value.trim();
+  const type = txtRoomType.value.trim();
+  const rate = txtRoomRate.value.trim();
+  const occupancy = txtNoOfOccupancy.value.trim();
+  const status = "Available";
+
+  if (!number || !type || !rate || !occupancy) {
+    alert("Please Fill All Fields");
+    return;
+  }
+
+  let rooms = getRooms();
+
+  // SAVE MODE
+  if (editId === null) {
+    const exists = rooms.some(r => r.number === number);
+    if (exists) {
+      alert("Room Number Existed!");
+      return;
+    }
+
+    rooms.push({
+      id: Date.now(),
+      number,
+      type,
+      rate,
+      occupancy,
+      status
+    });
+
+    alert("Room Added!");
+  }
+  // UPDATE MODE
+  else {
+    rooms = rooms.map(r =>
+      r.id === editId
+        ? { ...r, number, type, rate, occupancy }
+        : r
+    );
+
+    alert("Room Saved!");
+    editId = null;
+    bttnSave.textContent = "Save";
+  }
+
+  localStorage.setItem("tblRoom", JSON.stringify(rooms));
+  clearRoomForm();
+  displayRooms();
+}
+
+// LOAD ROOM INTO FORM (DOUBLE CLICK)
+function loadRoom(room) {
+  if (!confirm("Update selected Item?")) return;
+
+  editId = room.id;
+  txtID.value = room.number;
+  txtRoomType.value = room.type;
+  txtRoomRate.value = room.rate;
+  txtNoOfOccupancy.value = room.occupancy;
+  bttnSave.textContent = "Update";
+}
+
+// CANCEL BUTTON
+function clearRoomForm() {
+  txtID.value = "";
+  txtRoomType.value = "";
+  txtRoomRate.value = "";
+  txtNoOfOccupancy.value = "";
+  editId = null;
+  bttnSave.textContent = "Save";
+}
+
+// SEARCH ROOM
+function searchRooms() {
+  const keyword = searchRoom.value.toLowerCase();
+  const rows = document.querySelectorAll("#roomTable tr");
+
+  rows.forEach(row => {
+    row.style.display = row.innerText.toLowerCase().includes(keyword)
+      ? ""
+      : "none";
+  });
+}
+function selectRoom(room) {
+  localStorage.setItem("selectedRoom", JSON.stringify(room));
+  window.location.href = "guest.html";
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Payroll Records</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    margin: 0;
+}
+
+.navbar {
+    background: #0f2027;
+    color: white;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 20px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+}
+
+button {
+    padding: 10px 15px;
+    background: #0a7cff;
+    color: white;
+    border: none;
+    cursor: pointer;
+    margin-bottom: 15px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+th {
+    background: #0f2027;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div>📊 Payroll Records</div>
+    <a href="accountant.html">← Back</a>
+</div>
+
+<div class="container">
+    <button onclick="openGoogleSheet()">Open Google Sheet</button>
+
+    <table id="sheetTable"></table>
+</div>
+
+<script>
+const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbz-q6bO45-kwM0bhwt8jRbtqE7XnM2OXAIp6IH_LGED2o4LZaQMZdlyCrgb_zpx8DC6LQ/exec";
+const GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1wyUpWvArdNJnbw_8Yhqv7-QSYAuH5XxK5bjKGJ6dR_M/edit?gid=0#gid=0";
+
+function openGoogleSheet() {
+    window.open(GOOGLE_SHEET_URL, "_blank");
+}
+
+function loadFromSheets() {
+    fetch(SHEET_API_URL)
+    .then(res => res.json())
+    .then(data => {
+        let table = "<tr>";
+        data[0].forEach(h => table += `<th>${h}</th>`);
+        table += "</tr>";
+
+        for (let i = 1; i < data.length; i++) {
+            table += "<tr>";
+            data[i].forEach(cell => table += `<td>${cell}</td>`);
+            table += "</tr>";
+        }
+
+        document.getElementById("sheetTable").innerHTML = table;
+    })
+    .catch(err => {
+        document.getElementById("sheetTable").innerHTML =
+            "<tr><td>Error loading data</td></tr>";
+        console.error(err);
+    });
+}
+
+window.onload = loadFromSheets;
+</script>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hotel Employee Wage Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    padding: 20px;
+}
+
+.form-box {
+    max-width: 500px;
+    background: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+}
+
+button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 10px;
+    background: #0a7cff;
+    color: white;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #055fd1;
+}
+
+.result {
+    margin-top: 20px;
+    background: #eef3ff;
+    padding: 15px;
+    border-radius: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="form-box">
+<h2>Hotel Wage Calculator</h2>
+
+<label>Employee Name</label>
+<input type="text" id="name">
+
+<label>Time In</label>
+<input type="time" id="timeIn">
+
+<label>Time Out</label>
+<input type="time" id="timeOut">
+
+<label>Hourly Rate (KES)</label>
+<input type="number" id="rate" value="300">
+
+<button onclick="calculateWages()">Calculate Wages</button>
+
+<div class="result" id="output"></div>
+</div>
+
+<script>
+function calculateWages() {
+
+    const timeIn = document.getElementById("timeIn").value;
+    const timeOut = document.getElementById("timeOut").value;
+    const rate = parseFloat(document.getElementById("rate").value);
+
+    if (!timeIn || !timeOut) {
+        alert("Please enter Time In and Time Out");
+        return;
+    }
+
+    const start = new Date("1970-01-01T" + timeIn + ":00");
+    const end = new Date("1970-01-01T" + timeOut + ":00");
+
+    let hoursWorked = (end - start) / (1000 * 60 * 60);
+
+    if (hoursWorked < 0) {
+        hoursWorked += 24; // overnight shift
+    }
+
+    const normalHours = 8;
+    let overtimeHours = 0;
+
+    if (hoursWorked > normalHours) {
+        overtimeHours = hoursWorked - normalHours;
+        hoursWorked = normalHours;
+    }
+
+    const normalPay = hoursWorked * rate;
+    const overtimePay = overtimeHours * (rate * 1.5);
+    const totalPay = normalPay + overtimePay;
+
+    document.getElementById("output").innerHTML = `
+        <strong>Total Hours:</strong> ${ (hoursWorked + overtimeHours).toFixed(2) } hrs<br>
+        <strong>Normal Hours:</strong> ${ hoursWorked.toFixed(2) } hrs<br>
+        <strong>Overtime:</strong> ${ overtimeHours.toFixed(2) } hrs<br><br>
+        <strong>Normal Pay:</strong> KES ${ normalPay.toFixed(2) }<br>
+        <strong>Overtime Pay:</strong> KES ${ overtimePay.toFixed(2) }<br>
+        <hr>
+        <strong>Total Wages:</strong> <span style="color:green;">KES ${ totalPay.toFixed(2) }</span>
+    `;
+}
+</script>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hotel Payroll System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+}
+
+/* NAVBAR */
+.navbar {
+    background: #0f2027;
+    color: white;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.navbar a {
+    color: white;
+    margin-left: 20px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.navbar a:hover {
+    color: #00c6ff;
+}
+
+/* CONTAINER */
+.container {
+    max-width: 900px;
+    margin: 20px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+label {
+    display: block;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px;
+    width: 100%;
+    background: #0a7cff;
+    color: white;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #055fd1;
+}
+
+.result {
+    margin-top: 20px;
+    background: #eef3ff;
+    padding: 15px;
+    border-radius: 6px;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+th {
+    background: #0f2027;
+    color: white;
+}
+
+/* PRINT */
+@media print {
+    body * { visibility: hidden; }
+    .container, .container * { visibility: visible; }
+    .container { position: absolute; top: 0; left: 0; width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<div class="navbar">
+    <div>🏨 Hotel Payroll System</div>
+    <div>
+        <a href="#daily">Daily Wages</a>
+        <a href="#monthly">Monthly Payroll</a>
+        <button onclick="openSheetsPage()">View Payroll Records</button>
+
+
+        <a href="#" onclick="window.print()">Print Payslip</a>
+    </div>
+</div>
+
+<!-- DAILY WAGES -->
+<div class="container" id="daily">
+<h2>Daily Wage Calculator</h2>
+
+<label>Employee ID</label>
+<input type="text" id="empId">
+
+<label>Employee Name</label>
+<input type="text" id="empName">
+
+<label>Department</label>
+<select id="department">
+    <option>Front Office</option>
+    <option>Housekeeping</option>
+    <option>Kitchen</option>
+    <option>Security</option>
+    <option>Maintenance</option>
+</select>
+
+<label>Time In</label>
+<input type="time" id="timeIn">
+
+<label>Time Out</label>
+<input type="time" id="timeOut">
+
+<label>Hourly Rate (KES)</label>
+<input type="number" id="rate" value="300">
+
+<label>
+    <input type="checkbox" id="nightShift"> Night Shift Bonus (KES 1000)
+</label>
+
+<button onclick="calculateWages()">Calculate & Save</button>
+
+<div class="result" id="output"></div>
+</div>
+
+<!-- MONTHLY PAYROLL -->
+<div class="container" id="monthly">
+<h2>Monthly Payroll Summary</h2>
+<div id="summary"></div>
+</div>
+
+<script>
+
+function openSheetsPage() {
+    window.location.href = "sheets.html";
+}
+
+function calculateWages() {
+    console.log("Sending to Google Sheets", totalPay);
+
+    const empId = document.getElementById("empId").value;
+    const empName = document.getElementById("empName").value;
+    const department = document.getElementById("department").value;
+    const timeIn = document.getElementById("timeIn").value;
+    const timeOut = document.getElementById("timeOut").value;
+    const rate = parseFloat(document.getElementById("rate").value);
+
+    if (!empId || !empName || !timeIn || !timeOut) {
+        alert("Please fill all required fields");
+        return;
+    }
+
+    const start = new Date("1970-01-01T" + timeIn);
+    const end = new Date("1970-01-01T" + timeOut);
+
+    let hours = (end - start) / (1000 * 60 * 60);
+    if (hours < 0) hours += 24;
+
+    let normalHours = Math.min(8, hours);
+    let overtime = Math.max(0, hours - 8);
+
+    let normalPay = normalHours * rate;
+    let overtimePay = overtime * rate * 1.5;
+    let nightBonus = document.getElementById("nightShift").checked ? 1000 : 0;
+    let totalPay = normalPay + overtimePay + nightBonus;
+
+    // SAVE TO LOCAL STORAGE
+    let payroll = JSON.parse(localStorage.getItem("payroll")) || [];
+    payroll.push({
+        empId, empName, department,
+        date: new Date().toLocaleDateString(),
+        totalPay
+    });
+    localStorage.setItem("payroll", JSON.stringify(payroll));
+
+    // SEND TO GOOGLE SHEETS
+    fetch(SHEET_API_URL, {
+    method: "POST",
+    mode: "no-cors",
+    body: JSON.stringify({
+        empId,
+        empName,
+        department,
+        hours,
+        overtime,
+        nightBonus,
+        totalPay
+    })
+});
+
+
+    document.getElementById("output").innerHTML = `
+        <strong>Hours Worked:</strong> ${hours.toFixed(2)}<br>
+        <strong>Overtime:</strong> ${overtime.toFixed(2)} hrs<br>
+        <strong>Night Bonus:</strong> KES ${nightBonus}<br><hr>
+        <strong>Total Pay:</strong>
+        <span style="color:green;">KES ${totalPay.toFixed(2)}</span>
+    `;
+
+    loadMonthly();
+    loadFromSheets();
+}
+
+function loadMonthly() {
+    let payroll = JSON.parse(localStorage.getItem("payroll")) || [];
+    let total = 0;
+
+    let html = `<table>
+        <tr>
+            <th>Date</th><th>Emp ID</th><th>Name</th>
+            <th>Dept</th><th>Total Pay</th>
+        </tr>`;
+
+    payroll.forEach(p => {
+        total += p.totalPay;
+        html += `
+        <tr>
+            <td>${p.date}</td>
+            <td>${p.empId}</td>
+            <td>${p.empName}</td>
+            <td>${p.department}</td>
+            <td>KES ${p.totalPay.toFixed(2)}</td>
+        </tr>`;
+    });
+
+    html += `</table><br><strong>Total Payroll: KES ${total.toFixed(2)}</strong>`;
+    document.getElementById("summary").innerHTML = html;
+}
+
+function loadFromSheets() {
+    fetch(SHEET_API_URL)
+    .then(res => res.json())
+    .then(data => {
+        let table = "<tr>";
+        data[0].forEach(h => table += `<th>${h}</th>`);
+        table += "</tr>";
+
+        for (let i = 1; i < data.length; i++) {
+            table += "<tr>";
+            data[i].forEach(cell => table += `<td>${cell}</td>`);
+            table += "</tr>";
+        }
+
+        document.getElementById("sheetTable").innerHTML = table;
+    });
+}
+
+window.onload = function () {
+    loadMonthly();
+    loadFromSheets();
+};
+</script
+
+// <div class="container">
+   <p style="text align: centre;"><h2>Payroll Records</h2> 
+    <table id="sheetTable"></table>
+</div>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>System Login</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color: #fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+.login-container {
+    background: rgba(40,60,70,0.95);
+    padding: 40px;
+    border-radius: 20px;
+    width: 350px;
+    text-align:center;
+    box-shadow: 0 0 20px rgba(0,199,255,0.4);
+}
+input, select {
+    width: 80%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: none;
+}
+button {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    background: #00c7ff;
+    color: #000;
+}
+#error {
+    color: #ff6b6b;
+    margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<div class="login-container">
+  <h2>System Login</h2>
+
+  <select id="role">
+    <option value="">Select Role</option>
+    <option value="admin">Admin</option>
+    <option value="client">Client</option>
+  </select>
+
+  <input type="password" id="password" placeholder="Enter Password">
+  <button onclick="login()">Login</button>
+
+  <p id="error"></p>
+</div>
+
+<script>
+// Define passwords (for demo purposes)
+const credentials = {
+    admin: "admin123",
+    client: "client123"
+};
+
+// Login function
+function login() {
+    const role = document.getElementById("role").value;
+    const password = document.getElementById("password").value;
+    const errorEl = document.getElementById("error");
+
+    if (!role) {
+        errorEl.textContent = "Please select a role!";
+        return;
+    }
+
+    if (password === credentials[role]) {
+        // Redirect to specific page based on role
+        switch(role) {
+            case "admin":
+                window.location.href = "dashboard.html";
+                break;
+        
+            case "client":
+                window.location.href = "room.html";
+                break;
+        }
+    } else {
+        errorEl.textContent = "Invalid password!";
+    }
+}
+</script>
+
+</body>
+</html>
+
+// USERS & PASSWORDS
+const users = {
+  admin: "admin123",
+  
+  client: "client123"
+};
+
+// LOGIN FUNCTION
+function login() {
+  const role = document.getElementById("role").value;
+  const password = document.getElementById("password").value;
+  const error = document.getElementById("error");
+
+  if (!role || !password) {
+    error.textContent = "Please select role and enter password";
+    return;
+  }
+
+  if (users[role] === password) {
+    localStorage.setItem("loggedInUser", role);
+    window.location.href = "dashboard.html";
+  } else {
+    error.textContent = "Invalid login credentials";
+  }
+}
+
+// DASHBOARD LOAD
+if (window.location.pathname.includes("dashboard.html")) {
+  const user = localStorage.getItem("loggedInUser");
+  if (!user) {
+    window.location.href = "index.html";
+  } else {
+    document.getElementById("welcome").textContent =
+      `Welcome ${user.toUpperCase()}`;
+  }
+}
+
+// LOGOUT
+function logout() {
+  localStorage.removeItem("loggedInUser");
+  window.location.href = "index.html";
+}
+Initial commit - Hotel Payroll System
